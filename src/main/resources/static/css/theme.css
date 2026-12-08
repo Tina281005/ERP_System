@@ -1,0 +1,114 @@
+:root[data-theme="light"] {
+    --primary-color: #3498db;
+    --secondary-color: #2c3e50;
+    --accent-color: #e74c3c;
+    --text-color: #2c3e50;
+    --bg-color: #ffffff;
+    --card-bg: #f8f9fa;
+    --header-bg: rgba(255, 255, 255, 0.95);
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --border-color: #dee2e6;
+    --input-bg: #ffffff;
+    --input-text: #2c3e50;
+    --table-header-bg: #f8f9fa;
+    --table-border: #dee2e6;
+    --sidebar-bg: #ffffff;
+    --sidebar-hover: #f8f9fa;
+    --link-color: #3498db;
+    --link-hover: #2980b9;
+}
+
+:root[data-theme="dark"] {
+    --primary-color: #3498db;
+    --secondary-color: #34495e;
+    --accent-color: #e74c3c;
+    --text-color: #ecf0f1;
+    --bg-color: #1a1a1a;
+    --card-bg: #2c2c2c;
+    --header-bg: rgba(26, 26, 26, 0.95);
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --border-color: #404040;
+    --input-bg: #2c2c2c;
+    --input-text: #ecf0f1;
+    --table-header-bg: #2c2c2c;
+    --table-border: #404040;
+    --sidebar-bg: #2c2c2c;
+    --sidebar-hover: #363636;
+    --link-color: #3498db;
+    --link-hover: #5dade2;
+}
+
+/* Global Styles */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Card Styles */
+.card {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* Input Styles */
+.form-control {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--border-color);
+}
+
+.form-control:focus {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+}
+
+/* Table Styles */
+.table {
+    color: var(--text-color);
+}
+
+.table thead th {
+    background-color: var(--table-header-bg);
+    border-color: var(--table-border);
+}
+
+.table td {
+    border-color: var(--table-border);
+}
+
+/* Sidebar Styles */
+.sidebar {
+    background-color: var(--sidebar-bg);
+}
+
+.sidebar .nav-link {
+    color: var(--text-color);
+}
+
+.sidebar .nav-link:hover {
+    background-color: var(--sidebar-hover);
+}
+
+/* Link Styles */
+a {
+    color: var(--link-color);
+}
+
+a:hover {
+    color: var(--link-hover);
+}
+
+/* Modal Styles */
+.modal-content {
+    background-color: var(--bg-color);
+    border-color: var(--border-color);
+}
+
+.modal-header {
+    border-bottom-color: var(--border-color);
+}
+
+.modal-footer {
+    border-top-color: var(--border-color);
+} 

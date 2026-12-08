@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+    <script>
+        function editEmployee(employeeId) {
+            window.location.href = `edit-employee.html?employeeId=${employeeId}`;
+        }
+
+        function deleteEmployee(employeeId) {
+            if (confirm("Are you sure you want to delete this employee?")) {
+                fetch(`/employees/api/employees/${employeeId}`, {
+                    method: "DELETE"
+                }).then(() => {
+                    alert("Employee deleted successfully.");
+                    location.reload();
+                }).catch(error => alert("Error deleting employee: " + error));
+            }
+        }
+
+        window.onload = function() {
+            fetch("/employees/api/employees")
+                .then(res => res.json())
+                .then(data => {
+                    let tableBody = document.getElementById("employeeTableBody");
+                    tableBody.innerHTML = "";
+                    data.forEach(employee => {
+                        let row = `<tr>
+                            <td>${employee.employeeId}</td>
+                            <td>${employee.name}</td>
+                            <td>${employee.email}</td>
+                            <td>${employee.department}</td>
+                            <td>${employee.salary}</td>
+                            <td><img src="${employee.photoPath || 'default-image.jpg'}" width="50" height="50"></td>
+                            <td>
+                                <button onclick="editEmployee(${employee.employeeId})">Edit</button>
+                                <button onclick="deleteEmployee(${employee.employeeId})">Delete</button>
+                            </td>
+                        </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                });
+        };
+    </script>
+</head>
+<body>
+    <h2>Employee List</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Salary</th>
+                <th>Photo</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="employeeTableBody"></tbody>
+    </table>
+</body>
+</html>

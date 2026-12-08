@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Work - Worksphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Add WebSocket dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --info-color: #00BCD4;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            width: var(--sidebar-width);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-link {
+            color: white;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: white;
+            color: var(--klein-blue);
+            font-weight: 600;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .nav-item:nth-child(5) { animation-delay: 0.5s; }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .btn-primary {
+            background-color: var(--klein-blue);
+            border-color: var(--klein-blue);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--klein-blue-dark);
+            border-color: var(--klein-blue-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/hr-dashboard">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/hr-leave-requests">
+                    <i class="fas fa-calendar-alt"></i>
+                    Leave Requests
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/assign-work">
+                    <i class="fas fa-tasks"></i>
+                    Assign Tasks
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/all-tasks">
+                    <i class="fas fa-list-check"></i>
+                    View All Tasks
+                </a>
+            </li>
+            <li class="nav-item mt-auto">
+                <a class="nav-link" href="/login">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <h2 class="mb-4">Assign Work</h2>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form id="assignWorkForm">
+                        <div class="mb-3">
+                            <label for="employeeId" class="form-label">Select Employee (Optional - Leave empty for AI assignment)</label>
+                            <select class="form-select" id="employeeId">
+                                <option value="">Let AI suggest the best employee</option>
+                            </select>
+                            <div class="form-text text-muted">
+                                Leave empty to let AI suggest the most suitable employee based on task details and employee roles.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="taskTitle" class="form-label">Task Title</label>
+                            <input type="text" class="form-control" id="taskTitle" required>
+                            <div class="form-text text-muted">
+                                Be specific and clear - this helps AI make better assignments.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" rows="3" required></textarea>
+                            <div class="form-text text-muted">
+                                Include key details, technical requirements, and skills needed - helps AI match with the right employee.
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="dueDate" class="form-label">Due Date</label>
+                                <input type="date" class="form-control" id="dueDate" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="priority" class="form-label">Priority</label>
+                                <select class="form-select" id="priority" required>
+                                    <option value="HIGH">High</option>
+                                    <option value="MEDIUM">Medium</option>
+                                    <option value="LOW">Low</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Assign Task
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Assignments -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Assignments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Task</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTasksTable">
+                                <!-- Tasks will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let stompClient = null;
+        
+        function connectWebSocket() {
+            const socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            stompClient.connect({}, onConnected, onError);
+        }
+
+        function onConnected() {
+            console.log('Connected to WebSocket');
+            
+            // Subscribe to task updates
+            stompClient.subscribe('/topic/tasks', function(message) {
+                const task = JSON.parse(message.body);
+                updateTaskInTable(task);
+            });
+
+            // Subscribe to task deletions
+            stompClient.subscribe('/topic/tasks/delete', function(message) {
+                const taskId = JSON.parse(message.body);
+                removeTaskFromTable(taskId);
+            });
+        }
+
+        function onError(error) {
+            console.error('WebSocket connection error:', error);
+            // Try to reconnect after 5 seconds
+            setTimeout(connectWebSocket, 5000);
+        }
+
+        function updateTaskInTable(task) {
+            const existingRow = document.querySelector(`tr[data-task-id="${task.id}"]`);
+            const newRow = createTaskRow(task);
+            
+            if (existingRow) {
+                // Update existing row with animation
+                existingRow.style.backgroundColor = '#fff3cd';
+                existingRow.replaceWith(newRow);
+                setTimeout(() => {
+                    newRow.style.backgroundColor = '';
+                }, 1000);
+            } else {
+                // Add new row with animation
+                const tbody = document.getElementById('recentTasksTable');
+                newRow.style.backgroundColor = '#d4edda';
+                tbody.insertBefore(newRow, tbody.firstChild);
+                setTimeout(() => {
+                    newRow.style.backgroundColor = '';
+                }, 1000);
+            }
+        }
+
+        function removeTaskFromTable(taskId) {
+            const row = document.querySelector(`tr[data-task-id="${taskId}"]`);
+            if (row) {
+                row.style.backgroundColor = '#f8d7da';
+                setTimeout(() => {
+                    row.style.opacity = '0';
+                    setTimeout(() => row.remove(), 300);
+                }, 300);
+            }
+        }
+
+        function createTaskRow(task) {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-task-id', task.id);
+            tr.style.transition = 'all 0.3s';
+            
+            tr.innerHTML = `
+                <td>${task.employee.name}</td>
+                <td>${task.taskTitle}</td>
+                <td>${formatDate(task.dueDate)}</td>
+                <td><span class="badge bg-${getPriorityColor(task.priority)}">${task.priority}</span></td>
+                <td><span class="badge bg-${getStatusColor(task.status)}">${task.status}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-danger" onclick="deleteTask(${task.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            return tr;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize WebSocket connection
+            connectWebSocket();
+            
+            // Load employees
+            fetch('/api/employees')
+                .then(response => response.json())
+                .then(employees => {
+                    const select = document.getElementById('employeeId');
+                    employees.forEach(employee => {
+                        const option = document.createElement('option');
+                        option.value = employee.employeeId;
+                        option.textContent = `${employee.name} (${employee.employeeId})`;
+                        select.appendChild(option);
+                    });
+                });
+
+            // Load initial tasks
+            loadRecentTasks();
+
+            // Handle form submission
+            document.getElementById('assignWorkForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const formData = {
+                    employeeId: document.getElementById('employeeId').value,
+                    taskTitle: document.getElementById('taskTitle').value,
+                    description: document.getElementById('description').value,
+                    dueDate: document.getElementById('dueDate').value,
+                    priority: document.getElementById('priority').value
+                };
+
+                fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('success', 'Task assigned successfully!');
+                        this.reset();
+                    } else {
+                        showAlert('danger', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('danger', 'Error assigning task');
+                });
+            });
+        });
+
+        function loadRecentTasks() {
+            fetch('/api/tasks')
+                .then(response => response.json())
+                .then(tasks => {
+                    const tbody = document.getElementById('recentTasksTable');
+                    tbody.innerHTML = '';
+                    tasks.forEach(task => {
+                        const tr = createTaskRow(task);
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function deleteTask(taskId) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                fetch(`/api/tasks/${taskId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('success', 'Task deleted successfully!');
+                    } else {
+                        showAlert('danger', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('danger', 'Error deleting task');
+                });
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-GB');
+        }
+
+        function getPriorityColor(priority) {
+            const colors = {
+                'HIGH': 'danger',
+                'MEDIUM': 'warning',
+                'LOW': 'info'
+            };
+            return colors[priority] || 'secondary';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'PENDING': 'warning',
+                'IN_PROGRESS': 'info',
+                'COMPLETED': 'success'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function showAlert(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            toast.style.zIndex = '1050';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html> 

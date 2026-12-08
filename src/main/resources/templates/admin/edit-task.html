@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task | WorkSphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --header-height: 70px;
+            --sidebar-width: 280px;
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --accent-color: #FF9E80;
+            --text-dark: #333333;
+            --text-light: #FFFFFF;
+            --bg-light: #F8F9FA;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .task-card {
+            background: var(--card-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .btn-back {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-light);
+            background: var(--klein-blue);
+            border: none;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--klein-blue-dark);
+            transform: translateY(-2px);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--klein-blue);
+            box-shadow: 0 0 0 0.2rem rgba(0, 47, 167, 0.25);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-content">
+        <div class="mb-4">
+            <a href="/tasks" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Tasks
+            </a>
+        </div>
+
+        <div class="task-card">
+            <h1 class="mb-4">Edit Task</h1>
+
+            <form id="editTaskForm">
+                <input type="hidden" id="taskId" th:value="${task.id}">
+
+                <div class="mb-3">
+                    <label for="taskTitle" class="form-label">Task Title</label>
+                    <input type="text" class="form-control" id="taskTitle" th:value="${task.taskTitle}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" rows="4" required
+                        th:text="${task.description}"></textarea>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="employeeId" class="form-label">Assigned To</label>
+                        <select class="form-select" id="employeeId">
+                            <option value="">Select Employee</option>
+                            <!-- Will be populated via API -->
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="dueDate" class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="dueDate" th:value="${task.dueDate}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select class="form-select" id="priority" required>
+                            <option value="HIGH" th:selected="${task.priority == 'HIGH'}">High</option>
+                            <option value="MEDIUM" th:selected="${task.priority == 'MEDIUM'}">Medium</option>
+                            <option value="LOW" th:selected="${task.priority == 'LOW'}">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" required>
+                        <option value="PENDING" th:selected="${task.status == 'PENDING'}">Pending</option>
+                        <option value="IN_PROGRESS" th:selected="${task.status == 'IN_PROGRESS'}">In Progress</option>
+                        <option value="COMPLETED" th:selected="${task.status == 'COMPLETED'}">Completed</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a href="/tasks" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Load employees
+            fetch('/api/employees')
+                .then(response => response.json())
+                .then(employees => {
+                    const select = document.getElementById('employeeId');
+                    employees.forEach(employee => {
+                        const option = document.createElement('option');
+                        option.value = employee.employeeId;
+                        option.textContent = employee.name;
+                        if (employee.employeeId === '[[${task.employee?.employeeId}]]') {
+                            option.selected = true;
+                        }
+                        select.appendChild(option);
+                    });
+                });
+
+            // Handle form submission
+            document.getElementById('editTaskForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const taskId = document.getElementById('taskId').value;
+                const formData = {
+                    taskTitle: document.getElementById('taskTitle').value,
+                    description: document.getElementById('description').value,
+                    employeeId: document.getElementById('employeeId').value,
+                    dueDate: document.getElementById('dueDate').value,
+                    priority: document.getElementById('priority').value,
+                    status: document.getElementById('status').value
+                };
+
+                fetch(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            window.location.href = '/tasks';
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error updating task');
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>

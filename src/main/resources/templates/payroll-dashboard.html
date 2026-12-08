@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Dashboard - Worksphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --info-color: #00BCD4;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            padding: 2rem 1rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .sidebar .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .sidebar .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .sidebar .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .sidebar .nav-item:nth-child(5) { animation-delay: 0.5s; }
+
+        .sidebar .nav-item a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-item a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-item a.active {
+            background: rgba(255, 158, 128, 0.2);
+            border-left-color: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar .nav-item i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .stats-card {
+            background: var(--card-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .stats-card.employees {
+            border-left-color: var(--klein-blue);
+        }
+
+        .stats-card.processed {
+            border-left-color: var(--success-color);
+        }
+
+        .stats-card.pending {
+            border-left-color: var(--warning-color);
+        }
+
+        .stats-card.total {
+            border-left-color: var(--info-color);
+        }
+
+        .stats-card h3 {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .stats-card .value {
+            color: var(--klein-blue);
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .action-buttons .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-left: 0.5rem;
+        }
+
+        .action-buttons .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .action-buttons .btn i {
+            margin-right: 0.5rem;
+        }
+
+        .payroll-table {
+            background: var(--card-color);
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            overflow: auto;
+            animation: slideUp 0.5s ease;
+            width: 100%;
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .payroll-table table {
+            min-width: 1500px; /* Ensure table has minimum width to show all columns */
+        }
+
+        .payroll-table th {
+            background: var(--klein-blue);
+            color: white;
+            font-weight: 500;
+            padding: 1rem;
+            border: none;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .payroll-table th:last-child {
+            position: sticky;
+            right: 0;
+            background: var(--klein-blue);
+            z-index: 2;
+        }
+
+        .payroll-table td:last-child {
+            position: sticky;
+            right: 0;
+            background: var(--card-color);
+            text-align: center;
+            min-width: 150px;
+            box-shadow: -5px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .payroll-table tr:hover td:last-child {
+            background: var(--card-color-dark);
+        }
+
+        /* Update table wrapper to show scrollbar */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 0 -1rem;
+            padding: 0 1rem;
+        }
+
+        /* Style the scrollbar */
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--klein-blue);
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* Ensure action buttons are visible */
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            margin: 0 0.25rem;
+            transition: all 0.3s ease;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .action-btn.btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .action-btn.btn-info {
+            background-color: var(--klein-blue);
+        }
+
+        .action-btn.btn-primary {
+            background-color: var(--success-color);
+        }
+
+        .action-btn i {
+            font-size: 1rem;
+        }
+
+        td .action-btn {
+            opacity: 0.9;
+        }
+
+        td .action-btn:hover {
+            opacity: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: var(--hover-shadow);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            color: white;
+            border-radius: 1rem 1rem 0 0;
+            border-bottom: none;
+        }
+
+        .modal-title {
+            font-weight: 600;
+        }
+
+        .deduction-card {
+            background: var(--card-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border-left: 3px solid var(--klein-blue);
+        }
+
+        .deduction-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .deduction-card h5 {
+            color: var(--klein-blue);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .deduction-card p {
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .deduction-card .percentage {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            border-top: none;
+            padding: 1rem 2rem 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a href="/admin-dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/employee-dashboard">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/payroll-dashboard" class="active">
+                    <i class="fas fa-money-bill-wave"></i> Payroll
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/leave-requests">
+                    <i class="fas fa-calendar-check"></i> Leave Requests
+                    <span class="badge bg-danger" id="pendingLeaveRequestsBadge"></span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="dashboard-header d-flex justify-content-between align-items-center">
+            <h1>Payroll Dashboard</h1>
+            <div class="action-buttons">
+                <button class="btn btn-warning">
+                    <i class="fas fa-sync"></i> Reprocess All Payrolls
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-play"></i> Process All Payrolls
+                </button>
+                <button class="btn btn-info text-white" data-bs-toggle="modal" data-bs-target="#deductionsModal">
+                    <i class="fas fa-calculator"></i> View Deductions Summary
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stats-card employees">
+                    <h3>Total Employees</h3>
+                    <div class="value">3</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card processed">
+                    <h3>Processed Payrolls</h3>
+                    <div class="value">3</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card pending">
+                    <h3>Pending Payrolls</h3>
+                    <div class="value">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card total">
+                    <h3>Total Payroll Amount</h3>
+                    <div class="value">₹947,416</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payroll-table table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Month</th>
+                        <th>Basic Salary</th>
+                        <th>HRA</th>
+                        <th>Special Allowance</th>
+                        <th>Gross Salary</th>
+                        <th>Deductions</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2502</td>
+                        <td>Siddharth Shah</td>
+                        <td>March 2025</td>
+                        <td>₹558,333.292</td>
+                        <td>₹334,999.975</td>
+                        <td>₹223,333.317</td>
+                        <td>₹1,116,666.583</td>
+                        <td>₹366,999.97</td>
+                        <td>₹749,666.613</td>
+                        <td><span class="status-badge processed">Processed</span></td>
+                        <td>
+                            <button class="btn btn-warning action-btn" onclick="processPayroll('2502')" title="Process Payroll">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-info action-btn" onclick="viewPayroll('2502')" title="View Payroll">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-primary action-btn" onclick="downloadPayrollPdf('2502')" title="Download PDF">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2503</td>
+                        <td>Sanika Pawar</td>
+                        <td>March 2025</td>
+                        <td>₹54,166.667</td>
+                        <td>₹32,500</td>
+                        <td>₹21,666.667</td>
+                        <td>₹108,333.333</td>
+                        <td>₹12,750</td>
+                        <td>₹95,583.333</td>
+                        <td><span class="status-badge processed">Processed</span></td>
+                        <td>
+                            <button class="btn btn-warning action-btn" onclick="processPayroll('2503')" title="Process Payroll">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-info action-btn" onclick="viewPayroll('2503')" title="View Payroll">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-primary action-btn" onclick="downloadPayrollPdf('2503')" title="Download PDF">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2504</td>
+                        <td>Ellie Chougule</td>
+                        <td>March 2025</td>
+                        <td>₹58,333.25</td>
+                        <td>₹34,999.95</td>
+                        <td>₹23,333.3</td>
+                        <td>₹116,666.5</td>
+                        <td>₹14,499.965</td>
+                        <td>₹102,166.535</td>
+                        <td><span class="status-badge processed">Processed</span></td>
+                        <td>
+                            <button class="btn btn-warning action-btn" onclick="processPayroll('2504')" title="Process Payroll">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-info action-btn" onclick="viewPayroll('2504')" title="View Payroll">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-primary action-btn" onclick="downloadPayrollPdf('2504')" title="Download PDF">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Deductions Summary Modal -->
+        <div class="modal fade" id="deductionsModal" tabindex="-1" aria-labelledby="deductionsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deductionsModalLabel">
+                            <i class="fas fa-calculator me-2"></i>Salary Deductions Summary
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="deduction-card" id="pfCard">
+                            <h5><i class="fas fa-piggy-bank me-2"></i>Provident Fund (PF)</h5>
+                            <p>The Provident Fund is a retirement benefit scheme where both employee and employer contribute.</p>
+                            <p><span class="percentage">12%</span> of your Basic Salary is deducted as your PF contribution.</p>
+                            <p>The company matches your contribution with another 12%.</p>
+                        </div>
+
+                        <div class="deduction-card" id="profTaxCard">
+                            <h5><i class="fas fa-hand-holding-medical me-2"></i>Professional Tax</h5>
+                            <p>Professional Tax is a state-specific tax levied on your income.</p>
+                            <p>The rate varies based on your salary bracket and state regulations.</p>
+                            <p>Current rate: <span class="amount">₹200</span> per month</p>
+                        </div>
+
+                        <div class="deduction-card" id="tdsCard">
+                            <h5><i class="fas fa-file-invoice-dollar me-2"></i>Income Tax (TDS)</h5>
+                            <p>Tax Deducted at Source (TDS) is calculated based on your annual income slab.</p>
+                            <p>Considers your declared investments and tax-saving deductions under various sections.</p>
+                            <p>Rate varies from <span class="min-rate">5%</span> to <span class="max-rate">30%</span> based on your income bracket.</p>
+                        </div>
+
+                        <div class="deduction-card" id="insuranceCard">
+                            <h5><i class="fas fa-shield-alt me-2"></i>Insurance Premiums</h5>
+                            <p>Health Insurance: <span class="health-amount">₹500</span> per month for comprehensive coverage</p>
+                            <p>Group Term Life Insurance: <span class="life-amount">₹200</span> per month</p>
+                            <p>Accident Insurance: <span class="accident-amount">₹100</span> per month</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPayrollData();
+            loadDeductionsSummary();
+            // Update summary every 5 seconds
+            setInterval(updatePayrollSummary, 5000);
+        });
+
+        function updatePayrollSummary() {
+            // Get the first day of the current month in ISO format
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+            
+            fetch(`/api/payrolls/summary?month=${firstDayOfMonth}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch payroll summary: ${response.status} ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(summary => {
+                    // Update summary cards
+                    document.querySelector('.stats-card.employees .value').textContent = summary.totalEmployees || 0;
+                    document.querySelector('.stats-card.processed .value').textContent = summary.processedPayrolls || 0;
+                    document.querySelector('.stats-card.pending .value').textContent = summary.pendingPayrolls || 0;
+                    document.querySelector('.stats-card.total .value').textContent = `₹${(summary.totalPayrollAmount || 0).toLocaleString()}`;
+                })
+                .catch(error => {
+                    console.error('Error in updatePayrollSummary:', error);
+                    showAlert('danger', 'Error updating payroll summary. Please refresh the page.');
+                });
+        }
+
+        // Process individual payroll
+        function processPayroll(employeeId) {
+            fetch(`/api/payrolls/process/${employeeId}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to process payroll');
+                }
+                return response.json();
+            })
+            .then(data => {
+                showAlert('success', 'Payroll processed successfully!');
+                setTimeout(() => {
+                    loadPayrollData();
+                }, 1000);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', 'Error processing payroll. Please try again.');
+            });
+        }
+
+        // Process all payrolls
+        document.querySelector('.action-buttons .btn-primary').addEventListener('click', function() {
+            if (confirm('Are you sure you want to process payrolls for all employees?')) {
+                fetch('/api/payrolls/process-all', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showAlert('success', 'All payrolls processed successfully!');
+                    loadPayrollData();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('danger', 'Error processing payrolls. Please try again.');
+                });
+            }
+        });
+
+        // Reprocess all payrolls
+        document.querySelector('.action-buttons .btn-warning').addEventListener('click', function() {
+            if (confirm('Are you sure you want to reprocess all payrolls? This will recalculate all salary components.')) {
+                fetch('/api/payrolls/reprocess-all', {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to reprocess payrolls');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showAlert('success', 'All payrolls reprocessed successfully!');
+                    loadPayrollData();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('danger', 'Error reprocessing payrolls. Please try again.');
+                });
+            }
+        });
+
+        // View payroll details
+        function viewPayroll(employeeId) {
+            window.location.href = `/payroll-slip?id=${employeeId}`;
+        }
+
+        // Download payroll PDF
+        function downloadPayrollPdf(employeeId) {
+            window.location.href = `/api/payrolls/generate-pdf/${employeeId}`;
+        }
+
+        // Show alert message
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.querySelector('.main-content').insertBefore(alertDiv, document.querySelector('.row'));
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        // Load payroll data
+        function loadPayrollData() {
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            fetch(`/api/payrolls/month/${currentMonth}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch payroll list');
+                    }
+                    return response.json();
+                })
+                .then(payrolls => {
+                    const tbody = document.querySelector('.payroll-table tbody');
+                    tbody.innerHTML = '';
+
+                    if (payrolls.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="11" class="text-center">No payroll data available</td></tr>';
+                        return;
+                    }
+
+                    payrolls.forEach(payroll => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${payroll.employee.employeeId}</td>
+                            <td>${payroll.employee.name}</td>
+                            <td>${new Date(payroll.month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</td>
+                            <td>₹${payroll.basicSalary.toLocaleString()}</td>
+                            <td>₹${payroll.hra.toLocaleString()}</td>
+                            <td>₹${payroll.specialAllowance.toLocaleString()}</td>
+                            <td>₹${payroll.grossSalary.toLocaleString()}</td>
+                            <td>₹${(payroll.pf + payroll.tax).toLocaleString()}</td>
+                            <td>₹${payroll.netSalary.toLocaleString()}</td>
+                            <td><span class="status-badge ${payroll.processed ? 'processed' : 'pending'}">${payroll.processed ? 'Processed' : 'Pending'}</span></td>
+                            <td>
+                                <button class="btn btn-warning action-btn" onclick="processPayroll('${payroll.employee.employeeId}')" title="Process Payroll">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-info action-btn" onclick="viewPayroll('${payroll.employee.employeeId}')" title="View Payroll">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-primary action-btn" onclick="downloadPayrollPdf('${payroll.employee.employeeId}')" title="Download PDF">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching payroll list:', error);
+                    showAlert('danger', 'Error loading payroll data. Please try again.');
+                });
+        }
+
+        // Load deductions summary data
+        function loadDeductionsSummary() {
+            fetch('/api/employees/deductions-summary')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch deductions summary');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Update PF card
+                    document.querySelector('#pfCard .percentage').textContent = `${data.pf.percentage}%`;
+                    
+                    // Update Professional Tax card
+                    document.querySelector('#profTaxCard .amount').textContent = `₹${data.professionalTax.amount}`;
+                    
+                    // Update Income Tax card
+                    document.querySelector('#tdsCard .min-rate').textContent = `${data.incomeTax.minRate}%`;
+                    document.querySelector('#tdsCard .max-rate').textContent = `${data.incomeTax.maxRate}%`;
+                    
+                    // Update Insurance card
+                    document.querySelector('#insuranceCard .health-amount').textContent = `₹${data.insurance.health}`;
+                    document.querySelector('#insuranceCard .life-amount').textContent = `₹${data.insurance.life}`;
+                    document.querySelector('#insuranceCard .accident-amount').textContent = `₹${data.insurance.accident}`;
+                })
+                .catch(error => {
+                    console.error('Error loading deductions summary:', error);
+                    showAlert('danger', 'Error loading deductions summary. Please try again.');
+                });
+        }
+    </script>
+</body>
+</html> 

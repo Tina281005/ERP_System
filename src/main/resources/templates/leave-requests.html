@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Requests - Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --info-color: #00BCD4;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            width: var(--sidebar-width);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-item:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .sidebar .nav-item:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .sidebar .nav-item:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .sidebar .nav-item:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .sidebar .nav-item:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .sidebar .nav-item:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 0.875rem 1.5rem;
+            font-size: 0.9375rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            border-left-color: var(--accent-color);
+        }
+
+        .sidebar a.active {
+            color: #fff;
+            background: rgba(255, 158, 128, 0.2);
+            border-left-color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .sidebar a i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .btn-group .btn {
+            margin-right: 4px;
+        }
+
+        .btn-group .btn:last-child {
+            margin-right: 0;
+        }
+
+        .btn-keep-pending {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+
+        .btn-keep-pending:hover {
+            background-color: #ffb300;
+            border-color: #ffb300;
+            color: #000;
+        }
+
+        .card {
+            background: var(--card-color);
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            border: none;
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--card-color-dark);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--klein-blue);
+            box-shadow: 0 0 0 2px rgba(0, 47, 167, 0.25);
+        }
+
+        .modal-content {
+            background: var(--card-color);
+            border-radius: 1rem;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            color: white;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a href="/admin-dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/employee-dashboard">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/payroll-dashboard">
+                    <i class="fas fa-money-bill-wave"></i> Payroll
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/leave-requests" class="active">
+                    <i class="fas fa-calendar-check"></i> Leave Requests
+                    <span class="badge bg-danger" th:if="${pendingLeaveRequests > 0}"
+                        th:text="${pendingLeaveRequests}">2</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div
+                class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Leave Requests</h1>
+            </div>
+
+            <!-- Error Alert -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Error!</strong> <span th:text="${error}">Error message here</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <select class="form-select" id="statusFilter" onchange="filterLeaveRequests()">
+                                <option value="">All Status</option>
+                                <option th:each="status : ${leaveStatuses}" th:value="${status}" th:text="${status}"
+                                    th:selected="${status == selectedStatus}">PENDING</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="month" class="form-control" id="monthFilter"
+                                th:value="${selectedMonth != null ? #temporals.format(selectedMonth, 'yyyy-MM') : ''}"
+                                onchange="filterLeaveRequests()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Requests Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Leave Type</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>HR Status</th>
+                                    <th>AI Status</th>
+                                    <th>AI Remarks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${leaveRequests.empty}">
+                                    <td colspan="10" class="text-center">No leave requests found</td>
+                                </tr>
+                                <tr th:each="leave : ${leaveRequests}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img th:src="@{${leave.employee.photoUrl != null ? '/images/employees/' + leave.employee.photoUrl : '/images/default-avatar.png'}}"
+                                                alt="Profile" class="rounded-circle me-2"
+                                                style="width: 32px; height: 32px; object-fit: cover;"
+                                                onerror="this.src='/images/default-avatar.png'">
+                                            <div>
+                                                <div th:text="${leave.employee.name}">John Doe</div>
+                                                <small class="text-muted"
+                                                    th:text="${leave.employee.employeeId}">EMP001</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td th:text="${leave.leaveType}">Sick Leave</td>
+                                    <td th:text="${#temporals.format(leave.startDate, 'dd-MM-yyyy')}">01-01-2024</td>
+                                    <td th:text="${#temporals.format(leave.endDate, 'dd-MM-yyyy')}">02-01-2024</td>
+                                    <td th:text="${leave.numberOfDays}">2</td>
+                                    <td th:text="${leave.reason}">Sick</td>
+                                    <td>
+                                        <span
+                                            th:class="${'badge ' + (leave.status == 'APPROVED' ? 'bg-success' : (leave.status == 'REJECTED' ? 'bg-danger' : 'bg-warning'))}"
+                                            th:text="${leave.status}">PENDING</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${leave.aiStatus != null}"
+                                            th:class="${'badge ' + (leave.aiStatus.toString() == 'APPROVED' ? 'bg-success' : (leave.aiStatus.toString() == 'REJECTED' ? 'bg-danger' : 'bg-warning'))}"
+                                            th:text="${leave.aiStatus}">AI STATUS</span>
+                                        <span th:unless="${leave.aiStatus != null}"
+                                            class="badge bg-warning">PENDING</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${leave.aiRemarks ?: '-'}" class="text-wrap"
+                                            style="max-width: 200px; display: inline-block;">AI Remarks</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" th:if="${leave.status == 'PENDING'}">
+                                            <button class="btn btn-sm btn-success"
+                                                th:attr="data-leave-id=${leave.id}, data-status='APPROVED'"
+                                                onclick="updateLeaveStatus(this)">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger"
+                                                th:attr="data-leave-id=${leave.id}, data-status='REJECTED'"
+                                                onclick="updateLeaveStatus(this)">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-keep-pending"
+                                                th:attr="data-leave-id=${leave.id}, data-status='PENDING'"
+                                                onclick="updateLeaveStatus(this)">
+                                                <i class="fas fa-clock"></i>
+                                            </button>
+                                        </div>
+                                        <span th:if="${leave.status != 'PENDING'}"
+                                            th:text="${leave.adminRemarks ?: '-'}">
+                                            Admin approved this request.
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remarks Modal -->
+    <div class="modal fade" id="remarksModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Remarks</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="remarksForm">
+                        <input type="hidden" id="leaveId">
+                        <input type="hidden" id="leaveStatus">
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks</label>
+                            <textarea class="form-control" id="remarks" rows="3" required
+                                placeholder="Please provide your remarks for this decision..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitLeaveStatus()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize the modal
+        document.addEventListener('DOMContentLoaded', function () {
+            window.remarksModal = new bootstrap.Modal(document.getElementById('remarksModal'));
+        });
+
+        function updateLeaveStatus(button) {
+            const leaveId = button.getAttribute('data-leave-id');
+            const status = button.getAttribute('data-status');
+
+            document.getElementById('leaveId').value = leaveId;
+            document.getElementById('leaveStatus').value = status;
+
+            // Clear previous remarks
+            document.getElementById('remarks').value = '';
+
+            // Update modal title based on status
+            const modalTitle = document.querySelector('#remarksModal .modal-title');
+            if (status === 'APPROVED') {
+                modalTitle.textContent = 'Approve Leave Request';
+            } else if (status === 'REJECTED') {
+                modalTitle.textContent = 'Reject Leave Request';
+            } else {
+                modalTitle.textContent = 'Keep Leave Request Pending';
+            }
+
+            window.remarksModal.show();
+        }
+
+        function submitLeaveStatus() {
+            const leaveId = document.getElementById('leaveId').value;
+            const status = document.getElementById('leaveStatus').value;
+            const remarks = document.getElementById('remarks').value;
+
+            if (!remarks.trim()) {
+                alert('Please enter remarks');
+                return;
+            }
+
+            fetch(`/api/leave-requests/${leaveId}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    status: status,
+                    remarks: remarks
+                })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => { throw new Error(text) });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    window.remarksModal.hide();
+                    location.reload();
+                })
+                .catch(error => {
+                    alert('Error: ' + error.message);
+                });
+        }
+
+        function filterLeaveRequests() {
+            const status = document.getElementById('statusFilter').value;
+            const month = document.getElementById('monthFilter').value;
+
+            let url = '/leave-requests?';
+            if (status) {
+                url += `status=${status}&`;
+            }
+            if (month) {
+                url += `month=${month}`;
+            }
+
+            // Remove trailing '&' or '?' if present
+            url = url.replace(/[&?]$/, '');
+
+            window.location.href = url;
+        }
+
+        // Set current month as default in filter if no month is selected
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!document.getElementById('monthFilter').value) {
+                document.getElementById('monthFilter').value = new Date().toISOString().slice(0, 7);
+            }
+        });
+    </script>
+</body>
+
+</html>

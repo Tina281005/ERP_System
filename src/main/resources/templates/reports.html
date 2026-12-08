@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Worksphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --info-color: #00BCD4;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            width: var(--sidebar-width);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .sidebar .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .sidebar .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .sidebar .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .sidebar .nav-item:nth-child(5) { animation-delay: 0.5s; }
+        .sidebar .nav-item:nth-child(6) { animation-delay: 0.6s; }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 0.875rem 1.5rem;
+            font-size: 0.9375rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            border-left-color: var(--accent-color);
+        }
+
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(255, 158, 128, 0.2);
+            border-left-color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .report-card {
+            background: var(--card-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .report-card h5 {
+            color: var(--klein-blue);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+
+        .filters {
+            background: var(--card-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .stats-card {
+            background: var(--card-color);
+            color: var(--text-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .stats-card:nth-child(1) { border-left-color: var(--klein-blue); }
+        .stats-card:nth-child(2) { border-left-color: var(--accent-color); }
+        .stats-card:nth-child(3) { border-left-color: var(--success-color); }
+        .stats-card:nth-child(4) { border-left-color: var(--info-color); }
+
+        .stats-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .stats-card .value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--klein-blue);
+        }
+
+        .download-options .btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .download-options .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-control {
+            background-color: var(--card-color-dark);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--klein-blue);
+            box-shadow: 0 0 0 2px rgba(0, 47, 167, 0.25);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animated {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+            }
+            
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+            }
+            
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+
+        .last-updated {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/admin-dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/employee-dashboard">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/payroll-dashboard">
+                    <i class="fas fa-money-bill-wave"></i> Payroll
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/leave-requests">
+                    <i class="fas fa-calendar-check"></i> Leave Requests
+                    <span class="badge bg-danger" id="pendingLeaveRequestsBadge"></span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2 mb-0">Reports Dashboard <span class="refresh-indicator" title="Real-time updates active"></span></h1>
+            <div class="filters d-flex align-items-center">
+                <div class="me-3">
+                    <label class="form-label mb-0 me-2">Date Range:</label>
+                    <input type="text" id="dateRange" class="form-control" style="width: 220px; display: inline-block;">
+                </div>
+                <button class="btn btn-generate" onclick="generateReports()">
+                    <i class="fas fa-sync-alt me-2"></i>Generate Reports
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card animated">
+                    <h3>Total Employees</h3>
+                    <div class="value" id="totalEmployees">--</div>
+                    <div class="last-updated" id="employeesUpdated"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card animated" style="animation-delay: 0.1s">
+                    <h3>Active Projects</h3>
+                    <div class="value" id="activeProjects">--</div>
+                    <div class="last-updated" id="projectsUpdated"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card animated" style="animation-delay: 0.2s">
+                    <h3>Monthly Payroll</h3>
+                    <div class="value" id="monthlyPayroll">--</div>
+                    <div class="last-updated" id="payrollUpdated"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card animated" style="animation-delay: 0.3s">
+                    <h3>Attendance Rate</h3>
+                    <div class="value" id="attendanceRate">--</div>
+                    <div class="last-updated" id="attendanceUpdated"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Employee Distribution -->
+            <div class="col-md-6 mb-4">
+                <div class="report-card animated" style="animation-delay: 0.4s">
+                    <h5><i class="fas fa-users me-2"></i>Employee Distribution</h5>
+                    <div class="chart-container">
+                        <canvas id="employeeDistributionChart"></canvas>
+                    </div>
+                    <div class="download-options mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadReport('employee-distribution', 'pdf')">
+                            <i class="fas fa-file-pdf me-1"></i>PDF
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="downloadReport('employee-distribution', 'excel')">
+                            <i class="fas fa-file-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                    <div class="last-updated" id="empDistUpdated"></div>
+                </div>
+            </div>
+
+            <!-- Salary Distribution -->
+            <div class="col-md-6 mb-4">
+                <div class="report-card animated" style="animation-delay: 0.5s">
+                    <h5><i class="fas fa-money-bill-wave me-2"></i>Salary Distribution</h5>
+                    <div class="chart-container">
+                        <canvas id="salaryDistributionChart"></canvas>
+                    </div>
+                    <div class="download-options mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadReport('salary-distribution', 'pdf')">
+                            <i class="fas fa-file-pdf me-1"></i>PDF
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="downloadReport('salary-distribution', 'excel')">
+                            <i class="fas fa-file-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                    <div class="last-updated" id="salaryDistUpdated"></div>
+                </div>
+            </div>
+
+            <!-- Department Performance -->
+            <div class="col-md-12 mb-4">
+                <div class="report-card animated" style="animation-delay: 0.6s">
+                    <h5><i class="fas fa-chart-line me-2"></i>Department Performance</h5>
+                    <div class="chart-container">
+                        <canvas id="departmentPerformanceChart"></canvas>
+                    </div>
+                    <div class="download-options mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadReport('department-performance', 'pdf')">
+                            <i class="fas fa-file-pdf me-1"></i>PDF
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="downloadReport('department-performance', 'excel')">
+                            <i class="fas fa-file-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                    <div class="last-updated" id="deptPerfUpdated"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script>
+        // Initialize date range picker
+        $('#dateRange').daterangepicker({
+            startDate: moment().subtract(29, 'days'),
+            endDate: moment(),
+            ranges: {
+               'Today': [moment(), moment()],
+               'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+               'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+               'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+               'This Month': [moment().startOf('month'), moment().endOf('month')],
+               'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            }
+        });
+
+        // Global chart objects
+        let employeeDistChart, salaryDistChart, deptPerfChart;
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            initializeCharts();
+            
+            // Set up real-time updates
+            setInterval(loadDashboardData, 30000); // Update stats every 30 seconds
+            setInterval(updateCharts, 60000); // Update charts every minute
+        });
+
+        function formatLastUpdated() {
+            return `Last updated: ${moment().format('HH:mm:ss')}`;
+        }
+
+        function loadDashboardData() {
+            // Fetch real-time statistics
+            fetch('/api/reports/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    // Update with animation
+                    animateValue('totalEmployees', data.totalEmployees);
+                    animateValue('activeProjects', data.activeProjects);
+                    animateValue('monthlyPayroll', '₹' + data.monthlyPayroll.toLocaleString());
+                    animateValue('attendanceRate', data.attendanceRate + '%');
+                    
+                    // Update timestamps
+                    document.getElementById('employeesUpdated').textContent = formatLastUpdated();
+                    document.getElementById('projectsUpdated').textContent = formatLastUpdated();
+                    document.getElementById('payrollUpdated').textContent = formatLastUpdated();
+                    document.getElementById('attendanceUpdated').textContent = formatLastUpdated();
+                })
+                .catch(error => console.error('Error loading dashboard data:', error));
+        }
+
+        function animateValue(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            element.classList.add('animate__animated', 'animate__pulse');
+            element.textContent = newValue;
+            
+            setTimeout(() => {
+                element.classList.remove('animate__animated', 'animate__pulse');
+            }, 1000);
+        }
+
+        function initializeCharts() {
+            // Employee Distribution Chart
+            const employeeCtx = document.getElementById('employeeDistributionChart').getContext('2d');
+            employeeDistChart = new Chart(employeeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['IT', 'HR', 'Finance', 'Operations', 'Marketing'],
+                    datasets: [{
+                        data: [30, 15, 20, 25, 10],
+                        backgroundColor: [
+                            '#002FA7',
+                            '#FF9E80',
+                            '#2ecc71',
+                            '#00BCD4',
+                            '#9C27B0'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        }
+                    }
+                }
+            });
+
+            // Salary Distribution Chart
+            const salaryCtx = document.getElementById('salaryDistributionChart').getContext('2d');
+            salaryDistChart = new Chart(salaryCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-3L', '3-6L', '6-9L', '9-12L', '12L+'],
+                    datasets: [{
+                        label: 'Number of Employees',
+                        data: [10, 25, 15, 8, 5],
+                        backgroundColor: '#002FA7'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Department Performance Chart
+            const perfCtx = document.getElementById('departmentPerformanceChart').getContext('2d');
+            deptPerfChart = new Chart(perfCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'IT',
+                        data: [85, 88, 87, 90, 91, 92],
+                        borderColor: '#002FA7',
+                        tension: 0.1
+                    }, {
+                        label: 'HR',
+                        data: [80, 82, 85, 83, 85, 87],
+                        borderColor: '#FF9E80',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 70,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Update timestamps
+            document.getElementById('empDistUpdated').textContent = formatLastUpdated();
+            document.getElementById('salaryDistUpdated').textContent = formatLastUpdated();
+            document.getElementById('deptPerfUpdated').textContent = formatLastUpdated();
+        }
+
+        function updateCharts() {
+            // Simulate real-time data updates for charts
+            fetch('/api/reports/chart-data')
+                .then(response => response.json())
+                .then(data => {
+                    // Update employee distribution chart
+                    if (data.employeeDistribution) {
+                        employeeDistChart.data.datasets[0].data = data.employeeDistribution;
+                        employeeDistChart.update();
+                        document.getElementById('empDistUpdated').textContent = formatLastUpdated();
+                    }
+                    
+                    // Update salary distribution chart
+                    if (data.salaryDistribution) {
+                        salaryDistChart.data.datasets[0].data = data.salaryDistribution;
+                        salaryDistChart.update();
+                        document.getElementById('salaryDistUpdated').textContent = formatLastUpdated();
+                    }
+                    
+                    // Update department performance chart
+                    if (data.departmentPerformance) {
+                        deptPerfChart.data.datasets.forEach((dataset, i) => {
+                            dataset.data = data.departmentPerformance[i];
+                        });
+                        deptPerfChart.update();
+                        document.getElementById('deptPerfUpdated').textContent = formatLastUpdated();
+                    }
+                })
+                .catch(error => console.error('Error updating charts:', error));
+        }
+
+        function generateReports() {
+            const dateRange = $('#dateRange').val();
+            // Show loading state
+            const btn = document.querySelector('.btn-generate');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating...';
+            btn.disabled = true;
+            
+            // Fetch and update data based on date range
+            fetch(`/api/reports/generate?dateRange=${dateRange}`)
+                .then(response => response.json())
+                .then(data => {
+                    loadDashboardData();
+                    updateCharts();
+                    
+                    // Show success message
+                    showAlert('success', 'Reports generated successfully for the selected date range.');
+                })
+                .catch(error => {
+                    console.error('Error generating reports:', error);
+                    showAlert('danger', 'Error generating reports. Please try again.');
+                })
+                .finally(() => {
+                    // Reset button state
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function downloadReport(reportType, format) {
+            const dateRange = $('#dateRange').val();
+            const downloadUrl = `/api/reports/download?type=${reportType}&format=${format}&dateRange=${dateRange}`;
+            
+            // Show loading indicator
+            showAlert('info', `Preparing ${format.toUpperCase()} download...`);
+            
+            // Create a hidden iframe to handle the download
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = downloadUrl;
+            document.body.appendChild(iframe);
+            
+            // Remove iframe after download starts
+            setTimeout(() => {
+                document.body.removeChild(iframe);
+                showAlert('success', `${format.toUpperCase()} download initiated successfully.`);
+            }, 2000);
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.querySelector('.main-content').insertBefore(alertDiv, document.querySelector('.row'));
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.classList.remove('show');
+                    setTimeout(() => alertDiv.remove(), 500);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

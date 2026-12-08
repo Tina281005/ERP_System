@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee</title>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const params = new URLSearchParams(window.location.search);
+            const employeeId = params.get("employeeId");
+
+            if (employeeId) {
+                fetch(`/employees/api/employees/${employeeId}`)
+                    .then(response => response.json())
+                    .then(employee => {
+                        document.getElementById("employeeId").value = employee.employeeId;
+                        document.getElementById("name").value = employee.name;
+                        document.getElementById("email").value = employee.email;
+                        document.getElementById("department").value = employee.department;
+                        document.getElementById("salary").value = employee.salary;
+                    });
+            }
+        });
+
+        function updateEmployee() {
+            const employeeId = document.getElementById("employeeId").value;
+            const updatedData = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                department: document.getElementById("department").value,
+                salary: document.getElementById("salary").value
+            };
+
+            fetch(`/employees/api/employees/${employeeId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedData)
+            })
+            .then(() => {
+                alert("Employee updated successfully.");
+                window.location.href = "employees.html";
+            })
+            .catch(error => alert("Error updating employee: " + error));
+        }
+    </script>
+</head>
+<body>
+    <h2>Edit Employee</h2>
+    <form onsubmit="event.preventDefault(); updateEmployee();">
+        <input type="hidden" id="employeeId">
+        <label>Name: <input type="text" id="name" required></label><br>
+        <label>Email: <input type="email" id="email" required></label><br>
+        <label>Department: <input type="text" id="department" required></label><br>
+        <label>Salary: <input type="number" id="salary" required></label><br>
+        <button type="submit">Update</button>
+    </form>
+</body>
+</html>

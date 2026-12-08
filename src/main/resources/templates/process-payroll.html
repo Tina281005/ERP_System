@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Payroll</title>
+    <link rel="stylesheet" href="/css/process-payroll.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Process Payroll</h2>
+        <form id="payrollForm">
+            <input type="hidden" id="employeeId">
+
+            <label for="name">Employee Name:</label>
+            <input type="text" id="name" readonly>
+
+            <label for="salary">Salary:</label>
+            <input type="number" id="salary" readonly>
+
+            <label for="deductions">Deductions:</label>
+            <input type="number" id="deductions" readonly>
+
+            <label for="netSalary">Net Salary:</label>
+            <input type="number" id="netSalary" readonly>
+
+            <button id="processButton" type="submit">Process Payroll</button>
+        </form>
+
+        <a href="/payroll" class="back-link">Back to Payroll Dashboard</a>
+    </div>
+
+	<script>
+	    document.addEventListener("DOMContentLoaded", function () {
+	        const urlParams = new URLSearchParams(window.location.search);
+	        const employeeId = urlParams.get("employeeId");
+
+	        if (!employeeId) {
+	            alert("Invalid Employee ID");
+	            window.location.href = "/payroll";
+	        }
+
+	        fetch(`/api/payroll/calculate/${employeeId}`)
+	            .then(response => response.json())
+	            .then(payroll => {
+	                document.getElementById("employeeId").value = employeeId;
+	                document.getElementById("name").value = payroll.employee.name;
+	                document.getElementById("salary").value = payroll.employee.salary;
+	                document.getElementById("deductions").value = payroll.deductions;
+	                document.getElementById("netSalary").value = payroll.netSalary;
+	            })
+	            .catch(error => console.error("Error fetching payroll details:", error));
+
+	        document.getElementById("payrollForm").onsubmit = function (event) {
+	            event.preventDefault();
+	            fetch(`/api/payroll/process/${employeeId}`, { method: "POST" })
+	                .then(() => {
+	                    alert("Payroll processed successfully!");
+	                    window.location.href = `/payroll-slip?employeeId=${employeeId}`; // Redirect to the correct payroll slip page
+	                })
+	                .catch(error => alert("Error processing payroll: " + error.message));
+	        };
+	    });
+	</script>
+
+</body>
+</html>

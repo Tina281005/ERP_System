@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee - Worksphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --danger-color: #e74c3c;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            padding: 2rem 1rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .sidebar .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .sidebar .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .sidebar .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .sidebar .nav-item:nth-child(5) { animation-delay: 0.5s; }
+        .sidebar .nav-item:nth-child(6) { animation-delay: 0.6s; }
+
+        .sidebar .nav-item a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9375rem;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-item a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-item a.active {
+            background: rgba(255, 158, 128, 0.2);
+            border-left-color: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar .nav-item i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-color);
+            border: none;
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--klein-blue);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem;
+        }
+
+        .btn-primary {
+            background-color: var(--klein-blue);
+            border-color: var(--klein-blue);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--klein-blue-dark);
+            border-color: var(--klein-blue-dark);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--klein-blue);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--klein-blue);
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--klein-blue);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a href="/admin-dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/employee-dashboard" class="active">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/payroll-dashboard">
+                    <i class="fas fa-money-bill-wave"></i> Payroll
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/leave-requests">
+                    <i class="fas fa-calendar-check"></i> Leave Requests
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Add New Employee</h1>
+                <div class="btn-toolbar">
+                    <a href="/employee-dashboard" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form id="addEmployeeForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="text-center mb-4">
+                                    <img id="photoPreview" src="/static/images/default-avatar.png" alt="Employee Photo" class="photo-preview">
+                                    <div class="mb-3">
+                                        <label for="photo" class="form-label">Upload Photo</label>
+                                        <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-9">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="name" class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" id="name" name="name" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" name="email" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="designation" class="form-label">Designation</label>
+                                        <input type="text" class="form-control" id="designation" name="designation" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="department" class="form-label">Department</label>
+                                        <select class="form-control" id="department" name="department" required>
+                                            <option value="">Select Department</option>
+                                            <option value="IT">Information Technology</option>
+                                            <option value="HR">Human Resources</option>
+                                            <option value="Finance">Finance</option>
+                                            <option value="Marketing">Marketing</option>
+                                            <option value="Operations">Operations</option>
+                                            <option value="Sales">Sales</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="dateOfJoining" class="form-label">Date of Joining</label>
+                                        <input type="date" class="form-control" id="dateOfJoining" name="dateOfJoining" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="phoneNumber" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phoneNumber" name="phoneNumber" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="emergencyContact" class="form-label">Emergency Contact</label>
+                                        <input type="tel" class="form-control" id="emergencyContact" name="emergencyContact" required>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label for="permanentAddress" class="form-label">Permanent Address</label>
+                                        <textarea class="form-control" id="permanentAddress" name="permanentAddress" rows="2" required></textarea>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label for="residentialAddress" class="form-label">Residential Address</label>
+                                        <textarea class="form-control" id="residentialAddress" name="residentialAddress" rows="2" required></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="annualSalary" class="form-label">Annual Salary</label>
+                                        <input type="number" class="form-control" id="annualSalary" name="annualSalary" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="password" class="form-label">Initial Password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="password" name="password" 
+                                                   required minlength="8" 
+                                                   placeholder="Minimum 8 characters">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <small class="form-text text-muted">Employee will be able to change this later</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary me-2" onclick="window.location.href='/employee-dashboard'">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Employee
+                            </button>
+                        </div>
+    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('photo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+            
+            // Reset preview to default if no file selected
+            if (!file) {
+                document.getElementById('photoPreview').src = '/static/images/default-avatar.png';
+                return;
+            }
+
+            // Validate file size
+            if (file.size > maxSize) {
+                showAlert('danger', 'Image size should be less than 5MB');
+                this.value = ''; // Clear the file input
+                document.getElementById('photoPreview').src = '/static/images/default-avatar.png';
+                return;
+            }
+
+            // Validate file type
+            if (!allowedTypes.includes(file.type)) {
+                showAlert('danger', 'Please upload only JPG, JPEG or PNG images');
+                this.value = ''; // Clear the file input
+                document.getElementById('photoPreview').src = '/static/images/default-avatar.png';
+                return;
+            }
+
+            // If validation passes, show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('photoPreview').src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+
+        document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            const employeeData = {
+                name: this.name.value,
+                email: this.email.value,
+                designation: this.designation.value,
+                department: this.department.value,
+                dateOfJoining: this.dateOfJoining.value,
+                phoneNumber: this.phoneNumber.value,
+                emergencyContact: this.emergencyContact.value,
+                permanentAddress: this.permanentAddress.value,
+                residentialAddress: this.residentialAddress.value,
+                annualSalary: parseFloat(this.annualSalary.value),
+                password: this.password.value,
+                role: "EMPLOYEE"
+            };
+
+            // Add better error handling for the fetch request
+            const photoInput = document.getElementById('photo');
+            if (photoInput.files && photoInput.files[0]) {
+                const file = photoInput.files[0];
+                const maxSize = 5 * 1024 * 1024; // 5MB
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+                
+                if (file.size > maxSize) {
+                    showAlert('danger', 'Image size should be less than 5MB');
+                    return;
+                }
+                
+                if (!allowedTypes.includes(file.type)) {
+                    showAlert('danger', 'Please upload only JPG, JPEG or PNG images');
+                    return;
+                }
+                
+                formData.append('photo', file);
+            }
+
+            // Create a Blob from the employee data
+            const employeeBlob = new Blob([JSON.stringify(employeeData)], {
+                type: 'application/json'
+            });
+
+            formData.append('employee', employeeBlob);
+
+            const submitButton = document.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+
+            fetch('/api/employees', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        try {
+                            const error = JSON.parse(text);
+                            throw new Error(error.message || 'Failed to add employee');
+                        } catch (e) {
+                            throw new Error(text || 'Failed to add employee');
+                        }
+                    });
+                }
+                return response.json();
+            })
+                .then(data => {
+                console.log('Success:', data);
+                showAlert('success', 'Employee added successfully!');
+                setTimeout(() => {
+                    window.location.href = '/employee-dashboard';
+                }, 1500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', error.message || 'Error adding employee. Please try again.');
+            })
+            .finally(() => {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+            });
+        });
+
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.role = 'alert';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Find the form
+            const form = document.getElementById('addEmployeeForm');
+            // Insert alert before the form
+            form.parentNode.insertBefore(alertDiv, form);
+
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

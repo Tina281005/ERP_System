@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Task Queries</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Add WebSocket dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-dark: #001F6B;
+            --card-color: #F3F3D6;
+            --card-color-dark: #E5E5C8;
+            --accent-color: #FF9E80;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --info-color: #00BCD4;
+            --text-color: #2c3e50;
+            --text-light: #95a5a6;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--klein-blue), var(--klein-blue-dark));
+            width: var(--sidebar-width);
+        }
+
+        .sidebar .nav-item {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .sidebar .nav-link {
+            color: white;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: white;
+            color: var(--klein-blue);
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .query-card {
+            background-color: white;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+        }
+
+        .query-card:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-2px);
+        }
+
+        .query-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .query-body {
+            padding: 1.5rem;
+        }
+
+        .query-footer {
+            padding: 1.5rem;
+            background-color: rgba(0,0,0,0.02);
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .task-title {
+            color: var(--klein-blue);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .query-text {
+            font-size: 1rem;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+        }
+
+        .query-meta {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .response-form textarea {
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+            padding: 1rem;
+            transition: all 0.3s;
+        }
+
+        .response-form textarea:focus {
+            border-color: var(--klein-blue);
+            box-shadow: 0 0 0 2px rgba(0,47,167,0.1);
+        }
+
+        .btn-resolve {
+            background-color: var(--klein-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-resolve:hover {
+            background-color: var(--klein-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-item:nth-child(1) { animation-delay: 0.1s; }
+        .nav-item:nth-child(2) { animation-delay: 0.2s; }
+        .nav-item:nth-child(3) { animation-delay: 0.3s; }
+        .nav-item:nth-child(4) { animation-delay: 0.4s; }
+        .nav-item:nth-child(5) { animation-delay: 0.5s; }
+        .nav-item:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="d-flex flex-column p-3">
+            <h4 class="text-white mb-4">HR Dashboard</h4>
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="/hr-dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/hr-leave-requests">
+                        <i class="fas fa-calendar-alt me-2"></i>Leave Requests
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/assign-tasks">
+                        <i class="fas fa-tasks me-2"></i>Assign Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/all-tasks">
+                        <i class="fas fa-list me-2"></i>View All Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/hr-task-queries">
+                        <i class="fas fa-question-circle me-2"></i>Task Queries
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Task Queries</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Unresolved Queries</h5>
+                </div>
+                <div class="card-body" id="queriesContainer">
+                    <div th:if="${queries.empty}" class="alert alert-info" id="noQueriesMessage">
+                        <i class="fas fa-info-circle me-2"></i>No unresolved queries found.
+                    </div>
+                    
+                    <div th:each="query : ${queries}" class="query-card" th:data-query-id="${query.id}">
+                        <div class="query-header">
+                            <h5 class="task-title">
+                                <i class="fas fa-tasks me-2"></i>
+                                <span th:text="${query.task.taskTitle}">Task Title</span>
+                            </h5>
+                            <div class="query-meta">
+                                <i class="fas fa-user me-1"></i>
+                                Submitted by: <span th:text="${query.task.employee.name}">Employee Name</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-clock me-1"></i>
+                                <span th:text="${#temporals.format(query.createdAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                            </div>
+                        </div>
+                        <div class="query-body">
+                            <div class="query-text">
+                                <i class="fas fa-quote-left text-muted me-2"></i>
+                                <span th:text="${query.queryText}">Query text goes here</span>
+                                <i class="fas fa-quote-right text-muted ms-2"></i>
+                            </div>
+                            <form th:attr="data-query-id=${query.id}" class="resolve-form">
+                                <div class="mb-3">
+                                    <label for="response" class="form-label">Your Response</label>
+                                    <textarea class="form-control" id="response" rows="3" required 
+                                        placeholder="Type your response here..."></textarea>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-resolve">
+                                        <i class="fas fa-check me-2"></i>Resolve Query
+                                    </button>
+                                    <button type="button" class="btn btn-danger" th:onclick="'deleteQuery(' + ${query.id} + ')'">
+                                        <i class="fas fa-trash me-2"></i>Delete Query
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let stompClient = null;
+        
+        function connectWebSocket() {
+            const socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            stompClient.connect({}, onConnected, onError);
+        }
+
+        function onConnected() {
+            console.log('Connected to WebSocket');
+            
+            // Subscribe to task queries topic
+            stompClient.subscribe('/topic/task-queries', function(message) {
+                const data = JSON.parse(message.body);
+                handleQueryUpdate(data);
+            });
+        }
+
+        function onError(error) {
+            console.error('WebSocket connection error:', error);
+            // Try to reconnect after 5 seconds
+            setTimeout(connectWebSocket, 5000);
+        }
+
+        function handleQueryUpdate(data) {
+            if (data.action === 'new') {
+                // Add new query card
+                addQueryCard(data.query);
+                updateNoQueriesMessage();
+            } else if (data.action === 'resolve' || data.action === 'delete') {
+                // Remove query card with animation
+                const queryCard = document.querySelector(`[data-query-id="${data.queryId}"]`);
+                if (queryCard) {
+                    queryCard.style.transition = 'all 0.3s';
+                    queryCard.style.opacity = '0';
+                    queryCard.style.transform = 'translateX(20px)';
+                    
+                    setTimeout(() => {
+                        queryCard.remove();
+                        updateNoQueriesMessage();
+                    }, 300);
+                }
+            }
+        }
+
+        function updateNoQueriesMessage() {
+            const queriesExist = document.querySelectorAll('.query-card').length > 0;
+            const noQueriesMessage = document.getElementById('noQueriesMessage');
+            
+            if (noQueriesMessage) {
+                if (queriesExist) {
+                    noQueriesMessage.style.display = 'none';
+                } else {
+                    noQueriesMessage.style.display = 'block';
+                }
+            }
+        }
+
+        function addQueryCard(query) {
+            const container = document.getElementById('queriesContainer');
+            const card = document.createElement('div');
+            card.className = 'query-card';
+            card.setAttribute('data-query-id', query.id);
+            
+            card.innerHTML = `
+                <div class="query-header">
+                    <h5 class="task-title">
+                        <i class="fas fa-tasks me-2"></i>
+                        <span>${query.task.taskTitle}</span>
+                    </h5>
+                    <div class="query-meta">
+                        <i class="fas fa-user me-1"></i>
+                        Submitted by: <span>${query.task.employee.name}</span>
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-clock me-1"></i>
+                        <span>${formatDate(query.createdAt)}</span>
+                    </div>
+                </div>
+                <div class="query-body">
+                    <div class="query-text">
+                        <i class="fas fa-quote-left text-muted me-2"></i>
+                        <span>${query.queryText}</span>
+                        <i class="fas fa-quote-right text-muted ms-2"></i>
+                    </div>
+                    <form data-query-id="${query.id}" class="resolve-form">
+                        <div class="mb-3">
+                            <label for="response" class="form-label">Your Response</label>
+                            <textarea class="form-control" id="response" rows="3" required 
+                                placeholder="Type your response here..."></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-resolve">
+                                <i class="fas fa-check me-2"></i>Resolve Query
+                            </button>
+                            <button type="button" class="btn btn-danger" onclick="deleteQuery(${query.id})">
+                                <i class="fas fa-trash me-2"></i>Delete Query
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            container.insertBefore(card, container.firstChild);
+            attachFormListener(card.querySelector('.resolve-form'));
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-GB') + ' ' + date.toLocaleTimeString('en-GB');
+        }
+
+        function attachFormListener(form) {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const queryId = this.getAttribute('data-query-id');
+                const response = this.querySelector('#response').value;
+                
+                try {
+                    const result = await fetch(`/hr-task-queries/${queryId}/resolve`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ response })
+                    });
+                    
+                    const data = await result.json();
+                    
+                    if (data.status === 'success') {
+                        showAlert('success', 'Query resolved successfully');
+                    } else {
+                        throw new Error(data.message);
+                    }
+                } catch (error) {
+                    showAlert('danger', error.message);
+                }
+            });
+        }
+
+        function deleteQuery(queryId) {
+            if (!confirm('Are you sure you want to delete this query?')) {
+                return;
+            }
+            
+            fetch(`/hr-task-queries/${queryId}/delete`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showAlert('success', 'Query deleted successfully');
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .catch(error => {
+                showAlert('danger', error.message);
+            });
+        }
+
+        function showAlert(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} position-fixed top-0 end-0 m-3`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize WebSocket connection when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            connectWebSocket();
+            
+            // Attach listeners to existing forms
+            document.querySelectorAll('.resolve-form').forEach(form => {
+                attachFormListener(form);
+            });
+        });
+    </script>
+</body>
+</html> 

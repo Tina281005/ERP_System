@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .logo-shape { fill: #3498db; }
+    </style>
+    <path class="logo-shape" d="M24 6L42 16V38L24 48L6 38V16L24 6ZM24 12L12 19V35L24 42L36 35V19L24 12ZM24 36L18 33V21L24 18L30 21V33L24 36Z"/>
+</svg> 

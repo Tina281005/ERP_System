@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Management</title>
+    <link rel="stylesheet" href="/css/payroll.css">
+</head>
+<body>
+    <h2>Payroll Management</h2>
+
+    <div id="loading" class="loading">Loading payroll data...</div>
+
+    <table border="1" id="payrollTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Salary</th>
+                <th>Net Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="payrollTableBody"></tbody>
+    </table>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch('/api/employees')
+                .then(response => response.json())
+                .then(employees => {
+                    const tableBody = document.getElementById("payrollTableBody");
+                    const loading = document.getElementById("loading");
+                    const table = document.getElementById("payrollTable");
+
+                    tableBody.innerHTML = ''; 
+                    employees.forEach(employee => {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td>${employee.name}</td>
+                            <td>${employee.email}</td>
+                            <td>${employee.salary}</td>
+                            <td>${employee.netSalary || "N/A"}</td>
+                            <td>${employee.processed ? "Processed ✅" : "Pending ⏳"}</td>
+                            <td>
+                                ${employee.processed 
+                                    ? `<a href="/payroll/view/${employee.id}" class="view-btn">View PDF</a>` 
+                                    : `<a href="/process-payroll?employeeId=${employee.id}" class="process-btn">Process</a>`}
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                    loading.style.display = "none";
+                    table.style.display = "table";
+                })
+                .catch(error => {
+                    console.error("Error fetching payroll data:", error);
+                    document.getElementById("loading").textContent = "Failed to load payroll data.";
+                });
+        });
+    </script>
+</body>
+</html>
