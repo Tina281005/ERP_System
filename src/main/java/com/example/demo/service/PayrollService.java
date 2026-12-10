@@ -383,7 +383,8 @@ public class PayrollService {
         if (employee.isEmpty()) {
             throw new RuntimeException("Employee not found");
         }
-        return payrollRepository.getTotalDeductionsByEmployeeId(employee.get().getId());
+        Double total = payrollRepository.getTotalDeductionsByEmployeeId(employee.get().getId());
+        return total != null ? total : 0.0;
     }
 
     public double getTotalEarnings(String employeeId) {
@@ -391,7 +392,8 @@ public class PayrollService {
         if (employee.isEmpty()) {
             throw new RuntimeException("Employee not found");
         }
-        return payrollRepository.getTotalEarningsByEmployeeId(employee.get().getId());
+        Double total = payrollRepository.getTotalEarningsByEmployeeId(employee.get().getId());
+        return total != null ? total : 0.0;
     }
 
     public List<LocalDate> getAvailableMonths(String employeeId) {

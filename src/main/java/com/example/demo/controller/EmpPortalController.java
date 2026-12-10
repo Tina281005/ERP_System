@@ -167,9 +167,16 @@ public class EmpPortalController {
         // Get employee details
         Employee employee = employeeService.getEmployeeByEmployeeId(employeeId).orElse(null);
         if (employee != null) {
+            double totalEarnings = payrollService.getTotalEarnings(employeeId);
+            double totalDeductions = payrollService.getTotalDeductions(employeeId);
+
             model.addAttribute("employee", employee);
-            model.addAttribute("totalDeductions", payrollService.getTotalDeductions(employeeId));
-            model.addAttribute("totalEarnings", payrollService.getTotalEarnings(employeeId));
+            model.addAttribute("totalEarnings", totalEarnings);
+            model.addAttribute("totalDeductions", totalDeductions);
+            // Values used by the payroll page summary cards
+            model.addAttribute("grossSalary", totalEarnings);
+            model.addAttribute("netSalary", Math.max(totalEarnings - totalDeductions, 0.0));
+            model.addAttribute("months", payrollService.getAvailableMonths(employeeId));
             model.addAttribute("payrolls", payrollService.getRecentPayrolls(employeeId));
         }
         

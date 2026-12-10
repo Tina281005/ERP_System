@@ -24,10 +24,10 @@ public interface PayrollRepository extends JpaRepository<Payroll, Long> {
     List<Payroll> findByEmployeeIdOrderByMonthDesc(@Param("employeeId") Long employeeId);
     
     @Query("SELECT SUM(p.pf + p.tax) FROM Payroll p WHERE p.employee.id = :employeeId")
-    double getTotalDeductionsByEmployeeId(@Param("employeeId") Long employeeId);
+    Double getTotalDeductionsByEmployeeId(@Param("employeeId") Long employeeId);
 
     @Query("SELECT SUM(p.basicSalary + p.hra + p.specialAllowance) FROM Payroll p WHERE p.employee.id = :employeeId")
-    double getTotalEarningsByEmployeeId(@Param("employeeId") Long employeeId);
+    Double getTotalEarningsByEmployeeId(@Param("employeeId") Long employeeId);
 
     @Query("SELECT DISTINCT p.month FROM Payroll p WHERE p.employee.id = :employeeId ORDER BY p.month DESC")
     List<LocalDate> findDistinctMonthsByEmployeeId(@Param("employeeId") Long employeeId);
